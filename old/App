@@ -1,0 +1,211 @@
+<!-- <template>
+  <v-app>
+    <h2>Users</h2>
+    <ul>
+      <li v-for="user in users" :key="user.id">
+        {{ user.Name }} ({{ user.email }})
+      </li>
+    </ul>
+
+    <input v-model="newName" placeholder="Name" />
+    <input v-model="newEmail" placeholder="Email" />
+    <button @click="addUser">Add User</button>
+  </v-app>
+</template>
+
+<script>
+import { db } from "./firebase";
+
+export default {
+  data() {
+    return {
+      users: [],
+      newName: "",
+      newEmail: ""
+    };
+  },
+  methods: {
+    async fetchUsers() {
+      const snapshot = await db.collection("Users").get();
+      this.users = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+    },
+    async addUser() {
+      if (!this.newName || !this.newEmail) return;
+      await db.collection("Users").add({
+        Name: this.newName,
+        email: this.newEmail
+      });
+      this.fetchUsers(); // refresh list
+      this.newName = "";
+      this.newEmail = "";
+    }
+  },
+  created() {
+    this.fetchUsers();
+  }
+};
+</script>
+ -->
+
+
+ <template>
+  <v-container>
+    <v-card class="mx-auto" max-width="600">
+      <v-card-title class="primary white--text">
+        <v-icon left color="white">mdi-plus-circle</v-icon>
+        Add New Expense
+      </v-card-title>
+      
+      <v-card-text class="pt-6">
+        <v-form ref="form" v-model="valid">
+          <v-text-field
+            v-model="expense.name"
+            label="Expense Name"
+            :rules="nameRules"
+            required
+            outlined
+          ></v-text-field>
+
+          <v-text-field
+            v-model="expense.purpose"
+            label="Purpose"
+            :rules="purposeRules"
+            required
+            outlined
+          ></v-text-field>
+
+          <v-text-field
+            v-model="expense.amount"
+            label="Amount"
+            type="number"
+            :rules="amountRules"
+            required
+            outlined
+            prefix="$"
+          ></v-text-field>
+
+          <v-select
+            v-model="expense.fromAccount"
+            :items="accounts"
+            label="From Account"
+            :rules="accountRules"
+            required
+            outlined
+          ></v-select>
+
+          <v-select
+            v-model="expense.toAccount"
+            :items="accounts"
+            label="To Account"
+            :rules="accountRules"
+            required
+            outlined
+          ></v-select>
+
+          <v-radio-group v-model="expense.mode" row>
+            <v-radio label="Online" value="online"></v-radio>
+            <v-radio label="Offline" value="offline"></v-radio>
+          </v-radio-group>
+
+          <v-select
+            v-model="expense.client"
+            :items="clients"
+            label="Client (Optional)"
+            outlined
+            clearable
+          ></v-select>
+        </v-form>
+      </v-card-text>
+
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn color="grey" text @click="resetForm">Cancel</v-btn>
+        <v-btn 
+          color="primary" 
+          :disabled="!valid"
+          @click="addExpense"
+        >
+          Add Expense
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+
+    <v-card class="mt-4 mx-auto" max-width="600">
+      <v-card-title class="success white--text">
+        <v-icon left color="white">mdi-calculator</v-icon>
+        Total Expenses: ${{ totalExpenses.toFixed(2) }}
+      </v-card-title>
+    </v-card>
+  </v-container>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+
+const valid = ref(false)
+const expense = ref({
+  name: '',
+  purpose: '',
+  amount: 0,
+  fromAccount: '',
+  toAccount: '',
+  mode: 'online',
+  client: ''
+})
+
+const expenses = ref([
+  { name: 'Office Supplies', amount: 150 },
+  { name: 'Marketing', amount: 500 },
+  { name: 'Travel', amount: 300 }
+])
+
+const accounts = ['Checking Account', 'Savings Account', 'Credit Card', 'Cash']
+const clients = ['Client A', 'Client B', 'Client C', 'Internal']
+
+const nameRules = [
+  v => !!v || 'Name is required',
+  v => (v && v.length >= 3) || 'Name must be at least 3 characters'
+]
+
+const purposeRules = [
+  v => !!v || 'Purpose is required'
+]
+
+const amountRules = [
+  v => !!v || 'Amount is required',
+  v => v > 0 || 'Amount must be greater than 0'
+]
+
+const accountRules = [
+  v => !!v || 'Account is required'
+]
+
+const totalExpenses = computed(() => {
+  return expenses.value.reduce((total, exp) => total + exp.amount, 0)
+})
+
+const addExpense = () => {
+  if (valid.value) {
+    expenses.value.push({
+      name: expense.value.name,
+      amount: parseFloat(expense.value.amount)
+    })
+    resetForm()
+  }
+}
+
+const resetForm = () => {
+  expense.value = {
+    name: '',
+    purpose: '',
+    amount: 0,
+    fromAccount: '',
+    toAccount: '',
+    mode: 'online',
+    client: ''
+  }
+}
+</script>

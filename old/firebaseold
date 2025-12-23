@@ -1,0 +1,36 @@
+// src/firebase.js
+import firebase from "firebase/app";
+import "firebase/firestore"; // only Firestore
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAYfT3CcAhX53kCvC3e7RLl1Haw74T3hdQ",
+  authDomain: "notebook-by-vijay.firebaseapp.com",
+  projectId: "notebook-by-vijay",
+  storageBucket: "notebook-by-vijay.firebasestorage.app",
+  messagingSenderId: "446893367818",
+  appId: "1:446893367818:web:92072d3b6344b84d49f5f3",
+  measurementId: "G-QE63ZJZQWV"
+};
+
+/* // Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+import { getStorage } from "firebase/storage";
+
+const storage = getStorage(app);
+
+export { app, analytics, storage }; */
+
+
+// Initialize Firebase
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.firestore(); // Firestore
+export { db };
